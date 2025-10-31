@@ -1,0 +1,134 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <img src="/icon.ico" alt="Dashboard Icon" class="dashboard-icon">
+        <h1>Blog Dashboard</h1>
+        <img src="/icon.ico" alt="Dashboard Icon" class="dashboard-icon">
+      </div>
+      <div class="user-info" *ngIf="currentUser">
+        <img 
+          [src]="getAvatarUrl()" 
+          [alt]="currentUser.username"
+          class="user-avatar"
+          (click)="goToProfile()">
+        <span>Welcome, {{ currentUser.username }}!</span>
+        <button *ngIf="currentUser.role === 'admin'" (click)="goToAdmin()" class="admin-button">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          Admin Panel
+        </button>
+        <button (click)="logout()" class="logout-button">Logout</button>
+      </div>
+      <div class="auth-buttons" *ngIf="!currentUser">
+        <button (click)="goToLogin()" class="login-button">Login</button>
+        <button (click)="goToRegister()" class="register-button">Register</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <!-- Blog Categories Section -->
+    <div class="categories-section">
+      <h2>Blog Categories</h2>
+      
+      <div class="categories-pills" *ngIf="!isLoadingTags && tags.length > 0">
+        <button
+          type="button"
+          class="pill"
+          *ngFor="let tag of tags"
+          (click)="selectTag(tag)"
+          [class.active]="selectedTag?.slug === tag.slug"
+          aria-pressed="{{ selectedTag?.slug === tag.slug }}"
+        >
+          {{ tag.name }}
+        </button>
+      </div>
+
+      <div class="loading-tags" *ngIf="isLoadingTags">
+        <p>Loading categories...</p>
+      </div>
+
+      <div class="no-categories" *ngIf="!isLoadingTags && tags.length === 0">
+        <p>📝 No categories available yet.</p>
+        <p class="hint" *ngIf="currentUser?.role === 'admin'">
+          Go to the admin panel to create your first category!
+        </p>
+      </div>
+    </div>
+
+    <!-- Posts Section -->
+    <div class="posts-section">
+      <h2>{{ selectedTag ? selectedTag.name + ' Posts' : 'Latest Posts' }}</h2>
+
+      <div class="loading" *ngIf="isLoadingPosts">
+        <p>Loading posts...</p>
+      </div>
+
+      <div class="posts-grid" *ngIf="!isLoadingPosts && posts.length > 0">
+        <div class="post-card" *ngFor="let post of posts" (click)="goToPost(post._id)">
+          <div class="post-image">
+            <img [src]="getPostImageUrl(post)" [alt]="post.title">
+          </div>
+          <div class="post-content">
+            <h3 class="post-title">{{ post.title }}</h3>
+            <div class="post-meta">
+              <div class="post-author">
+                <img [src]="getAuthorAvatar(post)" [alt]="post.author.username" class="author-avatar">
+                <span>{{ post.author.username }}</span>
+              </div>
+              <span class="post-date">{{ post.createdAt | date:'MMM d, y' }}</span>
+            </div>
+            <p class="post-excerpt">{{ post.content.substring(0, 150) }}{{ post.content.length > 150 ? '...' : '' }}</p>
+            <div class="post-tags" *ngIf="post.tags && post.tags.length > 0">
+              <span class="tag" *ngFor="let tag of post.tags">{{ tag.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="!isLoadingPosts && posts.length === 0">
+        <p>📝 No posts found.</p>
+        <p class="hint" *ngIf="currentUser?.role === 'admin'">
+          Go to the admin panel to create your first post!
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="dashboard-footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Blog App</h3>
+        <p>Share your thoughts and connect with others through our blogging platform.</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a (click)="scrollToTop(); $event.preventDefault()">Home</a></li>
+          <li><a *ngIf="currentUser" (click)="goToProfile()">Profile</a></li>
+          <li><a *ngIf="currentUser?.role === 'admin'" (click)="goToAdmin()">Admin Panel</a></li>
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Connect</h4>
+        <div class="social-links">
+          <a href="#" aria-label="Facebook" class="social-link">📘</a>
+          <a href="#" aria-label="Twitter" class="social-link">🐦</a>
+          <a href="#" aria-label="LinkedIn" class="social-link">💼</a>
+          <a href="#" aria-label="GitHub" class="social-link">💻</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; {{ currentYear }} Blog App. All rights reserved.</p>
+    </div>
+  </footer>
+</div>

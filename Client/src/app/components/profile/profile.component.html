@@ -1,0 +1,150 @@
+<div class="profile-container">
+  <div class="profile-card" *ngIf="!isLoading && currentUser">
+    <div class="profile-header">
+      <button class="back-btn" (click)="goBack()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back</span>
+      </button>
+      <h1>My Profile</h1>
+    </div>
+
+    <div class="profile-content">
+      <div class="avatar-section">
+        <div class="avatar-wrapper">
+          <img 
+            [src]="getAvatarUrl()" 
+            [alt]="(currentUser.firstName || '') + ' ' + (currentUser.lastName || '') || currentUser.username"
+            class="avatar-image">
+          <button 
+            class="avatar-upload-btn" 
+            (click)="triggerFileInput()"
+            [disabled]="isUploading">
+            <span *ngIf="!isUploading">📷</span>
+            <span *ngIf="isUploading" class="spinner">⏳</span>
+          </button>
+          <input 
+            type="file" 
+            id="avatarInput"
+            accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+            (change)="onFileSelected($event)"
+            style="display: none;">
+        </div>
+        
+        <div class="upload-messages">
+          <p class="success-message" *ngIf="uploadSuccess">{{ uploadSuccess }}</p>
+          <p class="error-message" *ngIf="uploadError">{{ uploadError }}</p>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <ng-container *ngIf="!isEditing; else editForm">
+          <div class="info-item">
+            <label>First Name</label>
+            <div class="info-value">
+              <span class="icon">🧾</span>
+              <span>{{ currentUser.firstName || '' }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Last Name</label>
+            <div class="info-value">
+              <span class="icon">🧾</span>
+              <span>{{ currentUser.lastName || '' }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Username</label>
+            <div class="info-value">
+              <span class="icon">👤</span>
+              <span>{{ currentUser.username }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Email</label>
+            <div class="info-value">
+              <span class="icon">📧</span>
+              <span>{{ currentUser.email }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Role</label>
+            <div class="info-value">
+              <span class="icon">🔑</span>
+              <span class="role-badge" [class.admin]="currentUser.role === 'admin'">
+                {{ currentUser.role }}
+              </span>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #editForm>
+          <div class="info-item">
+            <label>First Name</label>
+            <div class="info-value editing">
+              <span class="icon">🧾</span>
+              <input type="text" [(ngModel)]="editFirstName" placeholder="First name" />
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Last Name</label>
+            <div class="info-value editing">
+              <span class="icon">🧾</span>
+              <input type="text" [(ngModel)]="editLastName" placeholder="Last name" />
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Username</label>
+            <div class="info-value editing">
+              <span class="icon">👤</span>
+              <input type="text" [(ngModel)]="editUsername" placeholder="Username" />
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Email</label>
+            <div class="info-value editing">
+              <span class="icon">📧</span>
+              <input type="email" [(ngModel)]="editEmail" placeholder="Email" />
+            </div>
+          </div>
+
+          <div class="upload-messages">
+            <p class="error-message" *ngIf="saveError">{{ saveError }}</p>
+            <p class="success-message" *ngIf="saveSuccess">{{ saveSuccess }}</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="actions-section">
+        <ng-container *ngIf="!isEditing; else editingActions">
+          <button class="btn-logout" (click)="logout()">
+            Logout
+          </button>
+          <button class="btn-edit" (click)="startEdit()">
+            Edit Profile
+          </button>
+        </ng-container>
+        <ng-template #editingActions>
+          <button class="btn-cancel" (click)="cancelEdit()" [disabled]="saveLoading">Cancel</button>
+          <button class="btn-save" (click)="saveProfile()" [disabled]="saveLoading || !isEditValid()">
+            <span *ngIf="saveLoading" class="spinner">⏳</span>
+            <span *ngIf="!saveLoading">Save</span>
+          </button>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <p>Loading profile...</p>
+  </div>
+</div>

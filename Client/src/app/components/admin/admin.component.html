@@ -1,0 +1,591 @@
+<div class="admin-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Admin Panel</h2>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a 
+        class="nav-item" 
+        [class.active]="activeSection === 'home'"
+        (click)="setActiveSection('home')">
+        <i class="icon">🏠</i>
+        <span>Home</span>
+      </a>
+      <a 
+        class="nav-item" 
+        [class.active]="activeSection === 'users'"
+        (click)="setActiveSection('users')">
+        <i class="icon">👥</i>
+        <span>Users</span>
+      </a>
+      <a 
+        class="nav-item" 
+        [class.active]="activeSection === 'tags'"
+        (click)="setActiveSection('tags')">
+        <i class="icon">🏷️</i>
+        <span>Tags</span>
+      </a>
+      <a 
+        class="nav-item" 
+        [class.active]="activeSection === 'posts'"
+        (click)="setActiveSection('posts')">
+        <i class="icon">📝</i>
+        <span>Posts</span>
+      </a>
+      <a 
+        class="nav-item" 
+        [class.active]="activeSection === 'comments'"
+        (click)="setActiveSection('comments')">
+        <i class="icon">💬</i>
+        <span>Comments</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info" (click)="goToProfile()">
+        <img 
+          [src]="getAvatarUrl(currentUser)" 
+          [alt]="currentUser?.username"
+          class="user-avatar">
+        <span>{{ currentUser?.username }}</span>
+      </div>
+      <button class="dashboard-btn" (click)="goToDashboard()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        Dashboard
+      </button>
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="content-header">
+      <h1>{{ activeSection | titlecase }}</h1>
+    </header>
+
+    <div class="content-body">
+      <!-- Home Section - Dashboard Overview -->
+      <div *ngIf="activeSection === 'home'" class="section dashboard-overview">
+        <div class="welcome-banner">
+          <h2>Welcome back, {{ currentUser?.username }}! 👋</h2>
+          <p>Here's what's happening with your blog today.</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card users-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-details">
+              <h3>{{ users.length }}</h3>
+              <p>Total Users</p>
+            </div>
+            <button class="stat-action" (click)="setActiveSection('users')">
+              Manage Users →
+            </button>
+          </div>
+
+          <div class="stat-card posts-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-details">
+              <h3>{{ posts.length }}</h3>
+              <p>Total Posts</p>
+            </div>
+            <button class="stat-action" (click)="setActiveSection('posts')">
+              Manage Posts →
+            </button>
+          </div>
+
+          <div class="stat-card tags-card">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-details">
+              <h3>{{ tags.length }}</h3>
+              <p>Total Categories</p>
+            </div>
+            <button class="stat-action" (click)="setActiveSection('tags')">
+              Manage Categories →
+            </button>
+          </div>
+
+          <div class="stat-card comments-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-details">
+              <h3>0</h3>
+              <p>Total Comments</p>
+            </div>
+            <button class="stat-action" (click)="setActiveSection('comments')">
+              Manage Comments →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Users Section -->
+      <div *ngIf="activeSection === 'users'" class="section">
+        <div class="section-header">
+          <h2>Users Management</h2>
+          <button class="btn-primary" (click)="openUserForm()">Add User</button>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div class="message success" *ngIf="userSuccess">{{ userSuccess }}</div>
+        <div class="message error" *ngIf="userError">{{ userError }}</div>
+
+        <div class="table-container" *ngIf="!isLoading && users.length > 0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Avatar</th>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Created At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of users">
+                <td>
+                  <img 
+                    [src]="getAvatarUrl(user)" 
+                    [alt]="user.username"
+                    class="user-avatar">
+                </td>
+                <td>{{ getUserFullName(user) }}</td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                  <span class="badge" [class.badge-admin]="user.role === 'admin'">
+                    {{ user.role }}
+                  </span>
+                </td>
+                <td>{{ user.createdAt | date:'short' }}</td>
+                <td>
+                  <button class="btn-edit" (click)="editUser(user)">Edit</button>
+                  <button class="btn-delete" (click)="deleteUser(user.id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="loading" *ngIf="isLoading">
+          <p>Loading users...</p>
+        </div>
+
+        <div class="empty-state" *ngIf="!isLoading && users.length === 0">
+          <p>No users found.</p>
+        </div>
+      </div>
+
+      <!-- User Form Modal -->
+      <div class="post-modal-overlay" *ngIf="showUserForm">
+        <div class="post-modal-container">
+          <!-- Modal Header -->
+          <div class="post-modal-header">
+            <h2>{{ editingUser ? 'Edit User' : 'Create New User' }}</h2>
+            <button class="post-close-btn" (click)="closeUserForm()" type="button">
+              <span>&times;</span>
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="post-modal-body">
+            <form (ngSubmit)="editingUser ? updateUser() : createUser()">
+              <!-- First Name and Last Name -->
+              <div class="form-row">
+                <div class="post-form-group">
+                  <label for="userFirstName" class="post-label">First Name</label>
+                  <input 
+                    type="text" 
+                    id="userFirstName"
+                    [(ngModel)]="userFormData.firstName"
+                    name="firstName"
+                    class="post-input"
+                    placeholder="Enter first name">
+                </div>
+
+                <div class="post-form-group">
+                  <label for="userLastName" class="post-label">Last Name</label>
+                  <input 
+                    type="text" 
+                    id="userLastName"
+                    [(ngModel)]="userFormData.lastName"
+                    name="lastName"
+                    class="post-input"
+                    placeholder="Enter last name">
+                </div>
+              </div>
+
+              <!-- Username and Email -->
+              <div class="form-row">
+                <div class="post-form-group">
+                  <label for="userUsername" class="post-label">
+                    Username <span class="required">*</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    id="userUsername"
+                    [(ngModel)]="userFormData.username"
+                    name="username"
+                    class="post-input"
+                    placeholder="Enter username"
+                    required>
+                </div>
+
+                <div class="post-form-group">
+                  <label for="userEmail" class="post-label">
+                    Email <span class="required">*</span>
+                  </label>
+                  <input 
+                    type="email" 
+                    id="userEmail"
+                    [(ngModel)]="userFormData.email"
+                    name="email"
+                    class="post-input"
+                    placeholder="Enter email"
+                    required>
+                </div>
+              </div>
+
+              <!-- Password (only for new users) -->
+              <div class="post-form-group" *ngIf="!editingUser">
+                <label for="userPassword" class="post-label">
+                  Password <span class="required">*</span>
+                </label>
+                <input 
+                  type="password" 
+                  id="userPassword"
+                  [(ngModel)]="userFormData.password"
+                  name="password"
+                  class="post-input"
+                  placeholder="Enter password (min 6 characters)"
+                  required>
+                <p class="post-hint">Password must be at least 6 characters long</p>
+              </div>
+
+              <!-- Role -->
+              <div class="post-form-group">
+                <label class="post-label">
+                  Role <span class="required">*</span>
+                </label>
+                <div class="role-checkboxes">
+                  <label class="role-checkbox-item">
+                    <input 
+                      type="radio"
+                      name="role"
+                      value="user"
+                      [(ngModel)]="userFormData.role"
+                      required>
+                    <span class="role-label">User</span>
+                  </label>
+                  <label class="role-checkbox-item">
+                    <input 
+                      type="radio"
+                      name="role"
+                      value="admin"
+                      [(ngModel)]="userFormData.role"
+                      required>
+                    <span class="role-label">Admin</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Error Message -->
+              <div class="post-error" *ngIf="userError">
+                {{ userError }}
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="post-modal-footer">
+                <button type="button" class="btn-cancel-post" (click)="closeUserForm()">
+                  Cancel
+                </button>
+                <button type="submit" class="btn-submit-post">
+                  {{ editingUser ? 'Update User' : 'Create User' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tags Section -->
+      <div *ngIf="activeSection === 'tags'" class="section">
+        <div class="section-header">
+          <h2>Tags</h2>
+          <button class="btn-primary" (click)="showTagForm = !showTagForm">
+            {{ showTagForm ? 'Cancel' : 'Add Tag' }}
+          </button>
+        </div>
+
+        <p class="section-subtitle">Manage tags</p>
+
+        <!-- Success/Error Messages -->
+        <div class="message success" *ngIf="tagSuccess">{{ tagSuccess }}</div>
+        <div class="message error" *ngIf="tagError">{{ tagError }}</div>
+
+        <!-- Add/Edit Tag Form -->
+        <div class="form-card" *ngIf="showTagForm || editingTag">
+          <h3>{{ editingTag ? 'Edit Tag' : 'Add New Tag' }}</h3>
+          <form (ngSubmit)="editingTag ? updateTag() : createTag()">
+            <div class="form-group">
+              <label for="tagName">Tag Name *</label>
+              <input 
+                type="text" 
+                id="tagName"
+                [(ngModel)]="newTagName"
+                name="tagName"
+                placeholder="Enter tag name"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="tagDescription">Description</label>
+              <textarea 
+                id="tagDescription"
+                [(ngModel)]="newTagDescription"
+                name="tagDescription"
+                placeholder="Optional description"
+                rows="2"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">
+                {{ editingTag ? 'Update' : 'Create' }}
+              </button>
+              <button type="button" class="btn-secondary" (click)="cancelEdit()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Simple Tags List -->
+        <div class="tags-simple-list" *ngIf="!isLoading && tags.length > 0">
+          <div class="tag-header">
+            <span>Tag</span>
+          </div>
+          <div class="tag-item" *ngFor="let tag of tags">
+            <span class="tag-name">{{ tag.name }}</span>
+            <div class="tag-actions">
+              <button class="btn-edit" (click)="editTag(tag)">Edit</button>
+              <button class="btn-delete" (click)="deleteTag(tag._id)">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="loading" *ngIf="isLoading">
+          <p>Loading tags...</p>
+        </div>
+
+        <div class="empty-state" *ngIf="!isLoading && tags.length === 0">
+          <p>No tags found. Create your first tag above!</p>
+        </div>
+      </div>
+
+      <!-- Posts Section -->
+      <div *ngIf="activeSection === 'posts'" class="section">
+        <div class="section-header">
+          <h2>Posts Management</h2>
+          <button class="btn-primary" (click)="openPostForm()">New Post</button>
+        </div>
+
+        <!-- Success/Error Messages -->
+        <div class="message success" *ngIf="postSuccess">{{ postSuccess }}</div>
+        <div class="message error" *ngIf="postError">{{ postError }}</div>
+
+        <div class="table-container" *ngIf="!isLoading && posts.length > 0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Tags</th>
+                <th>Image</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let post of posts">
+                <td>{{ post.title }}</td>
+                <td>{{ getAuthorName(post) }}</td>
+                <td>{{ getTagNames(post) }}</td>
+                <td>
+                  <img 
+                    [src]="getPostImageUrl(post)" 
+                    [alt]="post.title"
+                    class="post-thumbnail">
+                </td>
+                <td>
+                  <button class="btn-edit" (click)="editPost(post)">Edit</button>
+                  <button class="btn-delete" (click)="deletePost(post._id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="loading" *ngIf="isLoading">
+          <p>Loading posts...</p>
+        </div>
+
+        <div class="empty-state" *ngIf="!isLoading && posts.length === 0">
+          <p>No posts found. Create your first post above!</p>
+        </div>
+      </div>
+
+      <!-- Post Form Modal - Centered & Improved -->
+      <div class="post-modal-overlay" *ngIf="showPostForm">
+        <div class="post-modal-container">
+          <!-- Modal Header -->
+          <div class="post-modal-header">
+            <h2>{{ editingPost ? 'Edit Post' : 'Create New Post' }}</h2>
+            <button class="post-close-btn" (click)="closePostForm()" type="button">
+              <span>&times;</span>
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="post-modal-body">
+            <form (ngSubmit)="editingPost ? updatePost() : createPost()">
+              <!-- Title -->
+              <div class="post-form-group">
+                <label for="postTitle" class="post-label">
+                  Title <span class="required">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  id="postTitle"
+                  [(ngModel)]="postFormData.title"
+                  name="title"
+                  class="post-input"
+                  placeholder="Enter post title"
+                  required>
+              </div>
+
+              <!-- Content -->
+              <div class="post-form-group">
+                <label for="postContent" class="post-label">
+                  Content <span class="required">*</span>
+                </label>
+                <textarea 
+                  id="postContent"
+                  [(ngModel)]="postFormData.content"
+                  name="content"
+                  class="post-textarea"
+                  placeholder="Write your post content..."
+                  rows="8"
+                  required></textarea>
+              </div>
+
+              <!-- Categories -->
+              <div class="post-form-group">
+                <label class="post-label">Categories (Select multiple)</label>
+                <div class="post-categories" *ngIf="tags.length > 0">
+                  <label class="category-item" *ngFor="let tag of tags">
+                    <input 
+                      type="checkbox"
+                      [checked]="isPostTagSelected(tag._id)"
+                      (change)="togglePostTagSelection(tag._id)">
+                    <span class="category-name">{{ tag.name }}</span>
+                  </label>
+                </div>
+                <p class="post-hint" *ngIf="tags.length === 0">
+                  No categories available. Create categories in the Tags section first.
+                </p>
+              </div>
+
+              <!-- Image Upload -->
+              <div class="post-form-group">
+                <label for="postImage" class="post-label">Image</label>
+                <div class="image-upload-wrapper">
+                  <input 
+                    type="file" 
+                    id="postImage"
+                    (change)="onImageSelected($event)"
+                    accept="image/*"
+                    class="post-file-input">
+                  <label for="postImage" class="file-upload-label">
+                    <span class="upload-icon">📁</span>
+                    <span class="upload-text">Choose file</span>
+                  </label>
+                </div>
+                <div class="post-image-preview" *ngIf="imagePreview">
+                  <img [src]="imagePreview" alt="Preview">
+                  <button type="button" class="remove-image-btn" (click)="selectedImage = null; imagePreview = null">
+                    Remove Image
+                  </button>
+                </div>
+              </div>
+
+              <!-- Error Message -->
+              <div class="post-error" *ngIf="postError">
+                {{ postError }}
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="post-modal-footer">
+                <button type="button" class="btn-cancel-post" (click)="closePostForm()">
+                  Cancel
+                </button>
+                <button type="submit" class="btn-submit-post">
+                  {{ editingPost ? 'Update Post' : 'Create Post' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments Section -->
+      <div *ngIf="activeSection === 'comments'" class="section">
+        <div class="section-header">
+          <h2>Comments Management</h2>
+        </div>
+
+        <div class="table-container" *ngIf="!isLoading && comments.length > 0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Post</th>
+                <th>Comment</th>
+                <th>Author</th>
+                <th>Created At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let comment of comments">
+                <td>{{ getPostTitle(comment) }}</td>
+                <td>{{ comment.content }}</td>
+                <td>
+                  <div class="author-cell">
+                    <img [src]="getAvatarUrl(comment.author)" alt="{{ getCommentAuthorName(comment) }}" class="user-avatar-small">
+                    <span>{{ getCommentAuthorName(comment) }}</span>
+                  </div>
+                </td>
+                <td>{{ comment.createdAt | date:'short' }}</td>
+                <td>
+                  <button class="btn-delete" (click)="deleteComment(comment._id)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="loading" *ngIf="isLoading">
+          <p>Loading comments...</p>
+        </div>
+
+        <div class="empty-state" *ngIf="!isLoading && comments.length === 0">
+          <p>No comments found.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
