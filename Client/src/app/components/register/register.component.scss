@@ -96,6 +96,11 @@
   .form-group {
     margin-bottom: 22px;
 
+    &.col {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
     label {
       display: block;
       margin-bottom: 8px;
@@ -253,6 +258,20 @@
         min-width: 60px;
         text-align: right;
       }
+    }
+  }
+
+  /* two-column row layout for register form */
+  .form-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  /* stack columns on smaller screens */
+  @media (max-width: 720px) {
+    .form-row {
+      flex-direction: column;
     }
   }
 

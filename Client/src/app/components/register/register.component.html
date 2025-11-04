@@ -14,176 +14,127 @@
     </div>
 
     <form (ngSubmit)="onSubmit()" class="auth-form" novalidate>
-      <div class="form-group" [class.has-error]="firstNameTouched && !isFirstNameValid()" [class.has-success]="firstNameTouched && isFirstNameValid()">
-        <label for="firstName">First Name</label>
-        <div class="input-wrapper">
-          <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <input
-            type="text"
-            id="firstName"
-            [(ngModel)]="firstName"
-            name="firstName"
-            placeholder="Enter your first name"
-            required
-            [disabled]="isLoading"
-            (blur)="onFirstNameBlur()"
-            autocomplete="given-name"
-          />
-          <svg *ngIf="firstNameTouched && isFirstNameValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <span *ngIf="firstNameTouched && !isFirstNameValid() && firstName" class="field-error">First name is required</span>
-      </div>
 
-      <div class="form-group" [class.has-error]="lastNameTouched && !isLastNameValid()" [class.has-success]="lastNameTouched && isLastNameValid()">
-        <label for="lastName">Last Name</label>
-        <div class="input-wrapper">
-          <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <input
-            type="text"
-            id="lastName"
-            [(ngModel)]="lastName"
-            name="lastName"
-            placeholder="Enter your last name"
-            required
-            [disabled]="isLoading"
-            (blur)="onLastNameBlur()"
-            autocomplete="family-name"
-          />
-          <svg *ngIf="lastNameTouched && isLastNameValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <span *ngIf="lastNameTouched && !isLastNameValid() && lastName" class="field-error">Last name is required</span>
-      </div>
-      <div class="form-group" [class.has-error]="usernameTouched && !isUsernameValid()" [class.has-success]="usernameTouched && isUsernameValid()">
-        <label for="username">Username</label>
-        <div class="input-wrapper">
-          <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          <input
-            type="text"
-            id="username"
-            [(ngModel)]="username"
-            name="username"
-            placeholder="Choose a username"
-            required
-            [disabled]="isLoading"
-            (blur)="onUsernameBlur()"
-            autocomplete="username"
-          />
-          <svg *ngIf="usernameTouched && isUsernameValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <span *ngIf="usernameTouched && !isUsernameValid() && username" class="field-error">Username must be at least 3 characters</span>
-      </div>
-
-      <div class="form-group" [class.has-error]="emailTouched && !isEmailValid()" [class.has-success]="emailTouched && isEmailValid()">
-        <label for="email">Email Address</label>
-        <div class="input-wrapper">
-          <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-            <polyline points="22,6 12,13 2,6"></polyline>
-          </svg>
-          <input
-            type="email"
-            id="email"
-            [(ngModel)]="email"
-            name="email"
-            placeholder="Enter your email"
-            required
-            [disabled]="isLoading"
-            (blur)="onEmailBlur()"
-            autocomplete="email"
-          />
-          <svg *ngIf="emailTouched && isEmailValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-        <span *ngIf="emailTouched && !isEmailValid() && email" class="field-error">Please enter a valid email address</span>
-      </div>
-
-      <div class="form-group" [class.has-error]="passwordTouched && !isPasswordValid()" [class.has-success]="passwordTouched && isPasswordValid()">
-        <label for="password">Password</label>
-        <div class="input-wrapper">
-          <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            id="password"
-            [(ngModel)]="password"
-            name="password"
-            placeholder="Create a password"
-            required
-            [disabled]="isLoading"
-            (blur)="onPasswordBlur()"
-            autocomplete="new-password"
-          />
-          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()" [disabled]="isLoading" tabindex="-1">
-            <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
+      <!-- First + Last name on one row -->
+      <div class="form-row">
+        <div class="form-group col" [class.has-error]="firstNameTouched && !isFirstNameValid()" [class.has-success]="firstNameTouched && isFirstNameValid()">
+          <label for="firstName">First Name</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
+            <input type="text" id="firstName" [(ngModel)]="firstName" name="firstName" placeholder="Enter your first name" required [disabled]="isLoading" (blur)="onFirstNameBlur()" autocomplete="given-name" />
+            <svg *ngIf="firstNameTouched && isFirstNameValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-          </button>
-        </div>
-        <div *ngIf="password && passwordTouched" class="password-strength">
-          <div class="strength-bar">
-            <div class="strength-fill" [style.width.%]="getPasswordStrength().percentage" [style.background-color]="getPasswordStrength().color"></div>
           </div>
-          <span class="strength-text" [style.color]="getPasswordStrength().color">{{ getPasswordStrength().strength }}</span>
+          <span *ngIf="firstNameTouched && !isFirstNameValid() && firstName" class="field-error">First name is required</span>
         </div>
-        <span *ngIf="passwordTouched && !isPasswordValid() && password" class="field-error">Password must be at least 6 characters</span>
+
+        <div class="form-group col" [class.has-error]="lastNameTouched && !isLastNameValid()" [class.has-success]="lastNameTouched && isLastNameValid()">
+          <label for="lastName">Last Name</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input type="text" id="lastName" [(ngModel)]="lastName" name="lastName" placeholder="Enter your last name" required [disabled]="isLoading" (blur)="onLastNameBlur()" autocomplete="family-name" />
+            <svg *ngIf="lastNameTouched && isLastNameValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span *ngIf="lastNameTouched && !isLastNameValid() && lastName" class="field-error">Last name is required</span>
+        </div>
       </div>
 
-      <div class="form-group" [class.has-error]="confirmPasswordTouched && !isConfirmPasswordValid() && confirmPassword" [class.has-success]="confirmPasswordTouched && isConfirmPasswordValid()">
-        <label for="confirmPassword">Confirm Password</label>
-        <div class="input-wrapper">
-          <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <input
-            [type]="showConfirmPassword ? 'text' : 'password'"
-            id="confirmPassword"
-            [(ngModel)]="confirmPassword"
-            name="confirmPassword"
-            placeholder="Confirm your password"
-            required
-            [disabled]="isLoading"
-            (blur)="onConfirmPasswordBlur()"
-            autocomplete="new-password"
-          />
-          <button type="button" class="toggle-password" (click)="toggleConfirmPasswordVisibility()" [disabled]="isLoading" tabindex="-1">
-            <svg *ngIf="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
+      <!-- Username + Email on one row -->
+      <div class="form-row">
+        <div class="form-group col" [class.has-error]="usernameTouched && !isUsernameValid()" [class.has-success]="usernameTouched && isUsernameValid()">
+          <label for="username">Username</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <svg *ngIf="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
+            <input type="text" id="username" [(ngModel)]="username" name="username" placeholder="Choose a username" required [disabled]="isLoading" (blur)="onUsernameBlur()" autocomplete="username" />
+            <svg *ngIf="usernameTouched && isUsernameValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-          </button>
-          <svg *ngIf="confirmPasswordTouched && isConfirmPasswordValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
+          </div>
+          <span *ngIf="usernameTouched && !isUsernameValid() && username" class="field-error">Username must be at least 3 characters</span>
         </div>
-        <span *ngIf="confirmPasswordTouched && !isConfirmPasswordValid() && confirmPassword" class="field-error">Passwords do not match</span>
+
+        <div class="form-group col" [class.has-error]="emailTouched && !isEmailValid()" [class.has-success]="emailTouched && isEmailValid()">
+          <label for="email">Email Address</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <input type="email" id="email" [(ngModel)]="email" name="email" placeholder="Enter your email" required [disabled]="isLoading" (blur)="onEmailBlur()" autocomplete="email" />
+            <svg *ngIf="emailTouched && isEmailValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span *ngIf="emailTouched && !isEmailValid() && email" class="field-error">Please enter a valid email address</span>
+        </div>
+      </div>
+
+      <!-- Password + Confirm on one row -->
+      <div class="form-row">
+        <div class="form-group col" [class.has-error]="passwordTouched && !isPasswordValid()" [class.has-success]="passwordTouched && isPasswordValid()">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input [type]="showPassword ? 'text' : 'password'" id="password" [(ngModel)]="password" name="password" placeholder="Create a password" required [disabled]="isLoading" (blur)="onPasswordBlur()" autocomplete="new-password" />
+            <button type="button" class="toggle-password" (click)="togglePasswordVisibility()" [disabled]="isLoading" tabindex="-1">
+              <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <div *ngIf="password && passwordTouched" class="password-strength">
+            <div class="strength-bar">
+              <div class="strength-fill" [style.width.%]="getPasswordStrength().percentage" [style.backgroundColor]="getPasswordStrength().color"></div>
+            </div>
+            <span class="strength-text" [style.color]="getPasswordStrength().color">{{ getPasswordStrength().strength }}</span>
+          </div>
+          <span *ngIf="passwordTouched && !isPasswordValid() && password" class="field-error">Password must be at least 6 characters</span>
+        </div>
+
+        <div class="form-group col" [class.has-error]="confirmPasswordTouched && !isConfirmPasswordValid() && confirmPassword" [class.has-success]="confirmPasswordTouched && isConfirmPasswordValid()">
+          <label for="confirmPassword">Confirm Password</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input [type]="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" [(ngModel)]="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required [disabled]="isLoading" (blur)="onConfirmPasswordBlur()" autocomplete="new-password" />
+            <button type="button" class="toggle-password" (click)="toggleConfirmPasswordVisibility()" [disabled]="isLoading" tabindex="-1">
+              <svg *ngIf="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg *ngIf="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+            <svg *ngIf="confirmPasswordTouched && isConfirmPasswordValid()" class="status-icon success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <span *ngIf="confirmPasswordTouched && !isConfirmPasswordValid() && confirmPassword" class="field-error">Passwords do not match</span>
+        </div>
       </div>
 
       <div *ngIf="errorMessage" class="error-message">

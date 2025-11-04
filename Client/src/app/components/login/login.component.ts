@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
+import { finalize } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-login',
@@ -22,7 +24,9 @@ export class LoginComponent {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private toastService: ToastService
   ) {}
 
   togglePasswordVisibility(): void {
@@ -68,19 +72,35 @@ export class LoginComponent {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.authService.login(this.email, this.password).subscribe({
-      next: (response) => {
+    this.authService.login(this.email, this.password).pipe(
+      finalize(() => {
+        // Ensure loading flag is always cleared when the request finishes
         this.isLoading = false;
+        // Make sure view is updated (cover cases where finalize runs outside CD)
+        try { this.cdr.detectChanges(); } catch {}
+      })
+    ).subscribe({
+      next: (response) => {
         // Redirect based on user role
-        if (response.user.role === 'admin') {
+        if (response?.user?.role === 'admin') {
           this.router.navigate(['/admin']);
         } else {
           this.router.navigate(['/dashboard']);
         }
       },
       error: (error) => {
-        this.isLoading = false;
-        this.errorMessage = error.error?.message || 'Login failed. Please try again.';
+        // Log error for debugging and set a user-visible message from several possible shapes
+        // so 401 responses like { message: 'Invalid credentials' } are shown.
+        console.error('Login error:', error);
+        const serverMessage = error?.error?.message || error?.message || (typeof error === 'string' ? error : null);
+        this.errorMessage = serverMessage || 'Login failed. Please try again.';
+        console.log('set errorMessage ->', this.errorMessage);
+        
+        // show a global toast as well for visibility
+        this.toastService.showError(this.errorMessage);
+        
+        // Force change detection to ensure UI updates
+        this.cdr.detectChanges();
       }
     });
   }
