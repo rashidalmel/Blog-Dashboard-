@@ -2,16 +2,17 @@
   <header class="dashboard-header">
     <div class="header-content">
       <div class="header-left">
-        <img src="/icon.ico" alt="Dashboard Icon" class="dashboard-icon">
+        <img src="/icon.ico" alt="Dashboard Icon" class="dashboard-icon" loading="lazy">
         <h1>Blog Dashboard</h1>
-        <img src="/icon.ico" alt="Dashboard Icon" class="dashboard-icon">
+        <img src="/icon.ico" alt="Dashboard Icon" class="dashboard-icon" loading="lazy">
       </div>
       <div class="user-info" *ngIf="currentUser">
         <img 
           [src]="getAvatarUrl()" 
           [alt]="currentUser.username"
           class="user-avatar"
-          (click)="goToProfile()">
+          (click)="goToProfile()"
+          loading="lazy">
         <span>Welcome, {{ currentUser.username }}!</span>
         <button *ngIf="currentUser.role === 'admin'" (click)="goToAdmin()" class="admin-button">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -72,13 +73,13 @@
       <div class="posts-grid" *ngIf="!isLoadingPosts && posts.length > 0">
         <div class="post-card" *ngFor="let post of posts" (click)="goToPost(post._id)">
           <div class="post-image">
-            <img [src]="getPostImageUrl(post)" [alt]="post.title">
+            <img [src]="getPostImageUrl(post)" [alt]="post.title" loading="lazy">
           </div>
           <div class="post-content">
             <h3 class="post-title">{{ post.title }}</h3>
             <div class="post-meta">
               <div class="post-author">
-                <img [src]="getAuthorAvatar(post)" [alt]="post.author.username" class="author-avatar">
+                <img [src]="getAuthorAvatar(post)" [alt]="post.author.username" class="author-avatar" loading="lazy">
                 <span>{{ post.author.username }}</span>
               </div>
               <span class="post-date">{{ post.createdAt | date:'MMM d, y' }}</span>

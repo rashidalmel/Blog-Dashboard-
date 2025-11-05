@@ -94,10 +94,9 @@ export class LoginComponent {
         console.error('Login error:', error);
         const serverMessage = error?.error?.message || error?.message || (typeof error === 'string' ? error : null);
         this.errorMessage = serverMessage || 'Login failed. Please try again.';
-        console.log('set errorMessage ->', this.errorMessage);
         
         // show a global toast as well for visibility
-        this.toastService.showError(this.errorMessage);
+        this.toastService.showError(this.errorMessage, 3000);
         
         // Force change detection to ensure UI updates
         this.cdr.detectChanges();

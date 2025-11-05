@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { ToastService, Toast } from '../../../services/toast.service';
@@ -14,8 +14,11 @@ export class ToastComponent implements OnDestroy {
   toasts: Toast[] = [];
   private sub: Subscription;
 
-  constructor(private toastService: ToastService) {
-    this.sub = this.toastService.getToasts().subscribe((t: Toast[]) => (this.toasts = t));
+  constructor(private toastService: ToastService, private cdr: ChangeDetectorRef) {
+    this.sub = this.toastService.getToasts().subscribe((t: Toast[]) => {
+      this.toasts = t;
+      this.cdr.detectChanges(); // Ensure the view updates
+    });
   }
 
   trackById(index: number, t: Toast) {
